@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lee & Jaz 💜</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dfc5ff, #ad83dc, #7040a5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+    color: #563477;
+}
+
+.card {
+    background: #fffaff;
+    width: 90%;
+    max-width: 430px;
+    padding: 30px 22px;
+    border-radius: 28px;
+    text-align: center;
+    box-shadow: 0 12px 40px #43205c55;
+    animation: appear .7s ease;
+    margin: 25px 0;
+    position: relative;
+    z-index: 2;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+h1 {
+    color: #8953bb;
+    font-size: 27px;
+}
+
+p {
+    color: #76518c;
+    line-height: 1.6;
+}
+
+.stickers {
+    font-size: 55px;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+button {
+    border: none;
+    padding: 13px 24px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 8px;
+    transition: transform .3s, background .3s;
+}
+
+button:hover {
+    filter: brightness(1.05);
+}
+
+.yes {
+    background: #a66bd2;
+    color: white;
+    transform: scale(var(--yes-size, 1));
+    position: relative;
+    z-index: 3;
+}
+
+.no {
+    background: #ead9f8;
+    color: #75469b;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    background: #f0e2ff;
+    color: #75469b;
+    border: 2px solid transparent;
+}
+
+.option.selected {
+    border-color: #a66bd2;
+    background: #dfc1fa;
+}
+
+.month-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.month-controls button {
+    background: #ead9f8;
+    color: #75469b;
+    padding: 8px 13px;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin-top: 15px;
+}
+
+.day, .weekday {
+    padding: 9px 2px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.weekday {
+    font-weight: bold;
+    color: #8953bb;
+}
+
+.day {
+    background: #f1e5fb;
+    cursor: pointer;
+    color: #7040a5;
+    margin: 0;
+    padding: 10px 2px;
+}
+
+.day:hover, .day.selected {
+    background: #a66bd2;
+    color: white;
+}
+
+.day.empty {
+    background: transparent;
+    cursor: default;
+}
+
+.hidden {
+    display: none;
+}
+
+.small {
+    font-size: 13px;
+    color: #a17cbb;
+}
+
+.result {
+    background: #f3e7ff;
+    padding: 18px;
+    border-radius: 18px;
+    margin-top: 15px;
+}
+
+.heart {
+    position: fixed;
+    color: white;
+    opacity: .7;
+    animation: float 7s linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+@keyframes float {
+    from {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+    }
+    20% { opacity: .8; }
+    to {
+        transform: translateY(-10vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- FLOATING HEARTS -->
+<div id="hearts"></div>
+
+<!-- FIRST SCREEN -->
+<div class="card" id="screen1">
+
+    <div class="stickers">🐻‍❄️ 🐻</div>
+
+    <h1>Hi, baby! 💜</h1>
+
+    <p style="font-size:20px">
+        tara date tayo mwhehehe
+    </p>
+
+    <h2 style="color:#8953bb">
+        Say yes, please!
+    </h2>
+
+    <button class="yes" id="yesBtn" onclick="goTo(2)">
+        YES
+    </button>
+
+    <button class="no" onclick="makeYesBigger()">
+        NO
+    </button>
+
+    <p class="small">Made with Lee ♡</p>
+
+</div>
+
+
+<!-- LOCATION SCREEN -->
+<div class="card hidden" id="screen2">
+
+    <div class="stickers">🐻‍❄️ 🐻</div>
+
+    <h1>Yeheyyy! 💜</h1>
+
+    <p>Where do you want our date to be, baby?</p>
+
+    <button class="option"
+        onclick="chooseLocation(this, 'Coffee Date ☕')">
+        Coffee Date
+    </button>
+
+    <button class="option"
+        onclick="chooseLocation(this, 'Museum Date 🖼️')">
+        Museum Date
+    </button>
+
+</div>
+
+
+<!-- CALENDAR SCREEN -->
+<div class="card hidden" id="screen3">
+
+    <div class="stickers">🐻 💜</div>
+
+    <h1>Choose a month and day, baby.</h1>
+
+    <div class="month-controls">
+
+        <button onclick="changeMonth(-1)">❮</button>
+
+        <strong id="monthName"></strong>
+
+        <button onclick="changeMonth(1)">❯</button>
+
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+
+    <p id="selectedDate">
+        Choose our special day ♡
+    </p>
+
+</div>
+
+
+<!-- FINAL SCREEN -->
+<div class="card hidden" id="screen4">
+
+    <div class="stickers">🐻‍❄️ 💜 🐻</div>
+
+    <h1>Thank you, baby! 💗</h1>
+
+    <p>I'm so excited to spend time with you!</p>
+
+    <div class="result">
+
+        <h2>Lee & Jaz ♡</h2>
+
+        <p id="finalLocation"></p>
+
+        <p id="finalDate"></p>
+
+    </div>
+
+    <h2 style="color:#a66bd2">
+        iloveyousomuch, baby!
+    </h2>
+
+    <div style="font-size:35px">
+        💗 💜 🧸
+    </div>
+
+    <p class="small">Your baby Lee ♡</p>
+
+</div>
+
+
+<script>
+
+let locationChoice = "";
+let selectedDate = null;
+
+let currentMonth = 0;
+let currentYear = 2027;
+
+let yesSize = 1;
+
+
+// SCREEN TRANSITION
+function goTo(number) {
+
+    document.querySelectorAll('.card').forEach(card => {
+        card.classList.add('hidden');
+    });
+
+    const nextScreen = document.getElementById('screen' + number);
+
+    nextScreen.classList.remove('hidden');
+
+    nextScreen.style.animation = 'none';
+
+    void nextScreen.offsetWidth;
+
+    nextScreen.style.animation = 'appear .7s ease';
+}
+
+
+// MAKE YES BUTTON BIGGER
+function makeYesBigger() {
+
+    yesSize += 0.35;
+
+    document.getElementById('yesBtn')
+        .style.setProperty('--yes-size', yesSize);
+
+}
+
+
+// LOCATION SELECTION
+function chooseLocation(button, location) {
+
+    locationChoice = location;
+
+    document.querySelectorAll('.option').forEach(btn => {
+        btn.classList.remove('selected');
+    });
+
+    button.classList.add('selected');
+
+    // AUTOMATIC NEXT
+    setTimeout(() => {
+
+        goTo(3);
+
+        renderCalendar();
+
+    }, 500);
+
+}
+
+
+// CALENDAR
+function changeMonth(direction) {
+
+    currentMonth += direction;
+
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+
+    renderCalendar();
+
+}
+
+
+function renderCalendar() {
+
+    const months = [
+        "January", "February", "March",
+        "April", "May", "June",
+        "July", "August", "September",
+        "October", "November", "December"
+    ];
+
+    document.getElementById('monthName').textContent =
+        months[currentMonth] + " " + currentYear;
+
+    const calendar = document.getElementById('calendar');
+
+    calendar.innerHTML = "";
+
+    ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    .forEach(day => {
+
+        const el = document.createElement('div');
+
+        el.className = "weekday";
+
+        el.textContent = day;
+
+        calendar.appendChild(el);
+
+    });
+
+
+    const firstDay =
+        new Date(currentYear, currentMonth, 1).getDay();
+
+    const totalDays =
+        new Date(currentYear, currentMonth + 1, 0).getDate();
+
+
+    for (let i = 0; i < firstDay; i++) {
+
+        const empty = document.createElement('div');
+
+        empty.className = "day empty";
+
+        calendar.appendChild(empty);
+
+    }
+
+
+    for (let day = 1; day <= totalDays; day++) {
+
+        const el = document.createElement('button');
+
+        el.className = "day";
+
+        el.textContent = day;
+
+        el.type = "button";
+
+        el.onclick = () => {
+
+            selectedDate = new Date(
+                currentYear,
+                currentMonth,
+                day
+            );
+
+            document.getElementById('selectedDate').textContent =
+                "Our date: " +
+                selectedDate.toLocaleDateString('en-PH', {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                }) + " 💜";
+
+            // AUTOMATIC FINAL SCREEN
+            setTimeout(finishDate, 700);
+
+        };
+
+        calendar.appendChild(el);
+
+    }
+
+}
+
+
+// FINAL DATE CONFIRMATION
+function finishDate() {
+
+    if (!selectedDate) return;
+
+    goTo(4);
+
+    document.getElementById('finalLocation').textContent =
+        "📍 " + locationChoice;
+
+    document.getElementById('finalDate').textContent =
+        "📅 " + selectedDate.toLocaleDateString('en-PH', {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+        });
+
+}
+
+
+// FLOATING HEART ANIMATION
+function createHeart() {
+
+    const heart = document.createElement('div');
+
+    heart.className = 'heart';
+
+    heart.textContent = ['💜', '♡', '💗', '✨'][
+        Math.floor(Math.random() * 4)
+    ];
+
+    heart.style.left = Math.random() * 100 + 'vw';
+
+    heart.style.fontSize =
+        (15 + Math.random() * 20) + 'px';
+
+    heart.style.animationDuration =
+        (5 + Math.random() * 5) + 's';
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 10000);
+
+}
+
+setInterval(createHeart, 500);
+
+</script>
+
+</body>
+</html>
